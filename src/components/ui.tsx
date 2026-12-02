@@ -48,9 +48,9 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <AppText kind="caption">月相 CYCLE · 与自己同步</AppText>
+          <AppText kind="caption">月相 CYCLE</AppText>
           <AppText kind="title">{title}</AppText>
-          <AppText kind="caption">{subtitle}</AppText>
+          {subtitle ? <AppText kind="caption">{subtitle}</AppText> : null}
         </View>
         {children}
       </ScrollView>

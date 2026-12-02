@@ -43,7 +43,8 @@ function RecordForm({ initialDate, onReload, panel }: { initialDate: string; onR
     busy,
   } = useDataStore();
   const save = useDraftSave();
-  const [sheet, setSheet] = useState<"period" | "body" | null>("body");
+  const error=useDataStore(s=>s.error);
+  const [sheet, setSheet] = useState<"period" | "body" | null>("period");
   const initialPeriod=data.periods.find(p=>p.end?initialDate>=p.start&&initialDate<=p.end:initialDate===p.start);
   const [endPending,setEndPending]=useState(initialPeriod?.endPending===true);
   const initial = entryForDate(data,initialDate);
@@ -92,6 +93,7 @@ function RecordForm({ initialDate, onReload, panel }: { initialDate: string; onR
       if (
         await save({
           ...data,
+          entries: flow!==baseline.flow ? [...data.entries.filter(e=>e.date!==start),{...entryForDate(data,start),flow}] : data.entries,
           periods: [
             ...data.periods.filter((p) => p.id !== id),
             { id, start, end: end || null, ...(endPending?{endPending:true as const}:{}) },
@@ -103,7 +105,7 @@ function RecordForm({ initialDate, onReload, panel }: { initialDate: string; onR
         setEditing(null);
         setEnd("");
         setEndPending(false);
-        setSheet(null);
+        setSheet("period");
       }
     } catch (e) {
       setFeedback(e instanceof Error ? e.message : "保存失败");
@@ -152,13 +154,12 @@ function RecordForm({ initialDate, onReload, panel }: { initialDate: string; onR
     }
   }
   return (
-    <RecordContainer panel={panel} onClose={()=>{if(JSON.stringify(draft)!==JSON.stringify(baseline)||JSON.stringify({start,end,editing,endPending})!==periodBaseline)setClosing(true);else panel?.onClose();}}>
+    <RecordContainer date={entryDate} panel={panel} onClose={()=>{if(JSON.stringify(draft)!==JSON.stringify(baseline)||JSON.stringify({start,end,editing,endPending})!==periodBaseline)setClosing(true);else panel?.onClose();}}>
       {closing && <Card><AppText>关闭将放弃未保存内容。</AppText><Button title="放弃草稿并关闭" onPress={()=>{setClosing(false);panel?.onClose();onReload();}}/><Button secondary title="继续编辑" onPress={()=>setClosing(false)}/></Card>}
       <DataStatus />
-      <Button secondary title="放弃草稿并载入最新记录" onPress={onReload} />
+      {error?.includes("其他窗口已修改数据") && <Button secondary title="放弃草稿并载入最新记录" onPress={onReload} />}
       {feedback && <Notice>{feedback}</Notice>}
-      <Button title="记经期开始 / 编辑日期" disabled={busy} onPress={() => setSheet("period")} />
-      <Button secondary title="记身体与心情" disabled={busy} onPress={() => setSheet("body")} />
+      <Choices label="记录类型" value={sheet??"period"} options={[{value:"period",label:"经期"},{value:"body",label:"身体与心情"}]} onChange={v=>setSheet(v as "period"|"body")}/>
       {sheet === "period" && <View style={{gap:16}}>
       <DataStatus />{feedback && <Notice>{feedback}</Notice>}
       <Card>
@@ -173,6 +174,7 @@ function RecordForm({ initialDate, onReload, panel }: { initialDate: string; onR
           value={end}
           onChange={setEnd}
         />
+        <Choices label="开始日经量（可选）" value={flow} options={flowOptions} onChange={v=>setFlow(v as Entry["flow"])}/>
         <Toggle label="结束日期不确定，保留待确认（日期留空）" value={endPending} onChange={setEndPending}/>
         <Button
           disabled={!ready || busy}
@@ -222,7 +224,8 @@ function RecordForm({ initialDate, onReload, panel }: { initialDate: string; onR
           options={levelOptions}
           onChange={setFatigue}
         />
-        <Field label="心情（最多 30 字）" value={mood} onChange={setMood} />
+        <Choices label="心情标签" value={mood} options={["平静","开心","低落","烦躁","焦虑","疲惫"].map(value=>({value,label:value}))} onChange={setMood}/>
+        <Field label="心情补充（最多 30 字）" value={mood} onChange={setMood} />
         <Field
           label="备注（最多 2000 字）"
           value={note}
@@ -314,5 +317,5 @@ function RecordForm({ initialDate, onReload, panel }: { initialDate: string; onR
   );
 }
 
-function RecordContainer({panel,onClose,children}: React.PropsWithChildren<{panel?:{visible:boolean;onClose:()=>void};onClose:()=>void}>){return panel?<Sheet visible={panel.visible} onClose={onClose}>{children}</Sheet>:<Screen title="记录" subtitle="本地保存">{children}</Screen>;}
+function RecordContainer({panel,onClose,children,date}: React.PropsWithChildren<{date:string;panel?:{visible:boolean;onClose:()=>void};onClose:()=>void}>){return panel?<Sheet title={"记录 · "+date} visible={panel.visible} onClose={onClose}>{children}</Sheet>:<Screen title="记录" subtitle="本地保存">{children}</Screen>;}
 export function RecordPanel({date,visible,onClose}:{date:string;visible:boolean;onClose:()=>void}){const [generation,reset]=useState(0);const ready=useDataStore(s=>s.ready);return ready?<RecordForm key={date+generation} initialDate={date} onReload={()=>reset(v=>v+1)} panel={{visible,onClose}}/>:null;}

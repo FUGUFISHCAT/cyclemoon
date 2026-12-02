@@ -1,5 +1,7 @@
 # 月相 Cycle / CycleMoon
 
+最新本地候选：[12月2日首页、简化记录与循证卡片报告](docs/V0.4_HOME_HEALTH_REPORT.md)，包含最新ZIP和限制。旧报告与包仅供历史参考。
+
 GitHub 自动部署已配置：在仓库 Settings → Pages 选择 **GitHub Actions**，然后在 GitHub Desktop 点击 **Push origin**。详见 [GitHub Pages 指南](docs/GITHUB_PAGES.md)。
 
 > 当前候选版本 **0.4.0 RC1**（待 iPhone 真机验收）。[改版与验收报告](docs/V0.4_REPORT.md)包含截图、检查结果及新ZIP路径；旧版本包仅供历史参考。
