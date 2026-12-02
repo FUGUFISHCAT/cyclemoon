@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { RecordPanel } from "@/features/records/record-screen";
+import { RecordPanel, HistoryRecords } from "@/features/records/record-screen";
 import { AppText, Button, Card, Notice, Screen } from "@/components/ui";
 import { buildMonth, dateKey, shiftMonth } from "@/domain/calendar";
 import { useTheme } from "@/theme/tokens";
 import { useDataStore } from "@/store/use-data-store";
 import { predict } from "@/domain/prediction";
 import { addDays, localToday } from "@/domain/dates";
+import { recordPeriod } from "@/domain/quick-record";
 import { DataStatus } from "@/components/data-status";
 
 
 export default function CalendarScreen() {
   const [open,setOpen]=useState(false);
+  const [history,setHistory]=useState(false);
   const { colors } = useTheme();
   const data = useDataStore((s) => s.snapshot.data);
   const forecast = predict(data, localToday());
@@ -35,6 +37,7 @@ export default function CalendarScreen() {
     dateKey(today.getFullYear(), today.getMonth(), today.getDate()),
   );
   const { year, month } = visible;
+  const selectedPeriod=recordPeriod(data,selected);
   const selectedEntry = data.entries.find((e) => e.date === selected);
   const cells = buildMonth(year, month);
   return (
@@ -88,7 +91,7 @@ export default function CalendarScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={key + (active ? "，已选中" : "")}
                       accessibilityState={{ selected: active }}
-                      onPress={() => {setSelected(key);setOpen(true);}}
+                      onPress={() => {setSelected(key);}}
                       style={{
                         minHeight: 48,
                         borderRadius: 12,
@@ -139,10 +142,11 @@ export default function CalendarScreen() {
               ? "预计经期（可能范围）"
               : "无经期标记"}
         </AppText>
+        {selectedPeriod&&<AppText>经期：{selectedPeriod.start} → {selectedPeriod.end??(selectedPeriod.endPending?"结束待确认":"尚未结束")}</AppText>}
         {selectedEntry && (
           <>
             <AppText>
-              心情：{selectedEntry.mood || "未填写"} · 疼痛 {selectedEntry.pain}
+              经量：{({none:"无",light:"少量",medium:"中等",heavy:"较多"})[selectedEntry.flow]}{selectedEntry.spotting?" · 点滴出血":""} · 心情：{selectedEntry.mood || "未填写"} · 疼痛 {selectedEntry.pain}
               /3 · 疲劳 {selectedEntry.fatigue}/3
             </AppText>
             <AppText>{selectedEntry.note || "无备注"}</AppText>
@@ -155,6 +159,8 @@ export default function CalendarScreen() {
           }}
         />
       </Card>
+      <Button secondary title={history?"收起记录":"查看记录"} onPress={()=>setHistory(!history)}/>
+      {history&&<HistoryRecords date={selected}/>}
       <RecordPanel date={selected} visible={open} onClose={()=>setOpen(false)}/>
       <Notice>
         “实”为真实经期记录，“预计”为淡色可能范围，“记”为身体记录。进行中的经期只标记已确认的开始日。预测存在不确定性，不能作为可靠避孕依据。

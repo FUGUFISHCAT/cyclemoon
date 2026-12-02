@@ -1,16 +1,7 @@
-import type { PropsWithChildren } from "react";
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, View, Pressable } from "react-native";
-import { AppText } from "./ui";
-import { useTheme } from "@/theme/tokens";
-
-export function Sheet({visible, onClose, children, title="记录"}: PropsWithChildren<{visible: boolean; onClose: () => void; title?:string}>) {
-  const {colors} = useTheme();
-  return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-    <KeyboardAvoidingView nativeID="cycle-record-sheet" style={{flex: 1, backgroundColor: colors.background}} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding: 16, paddingTop: 32, paddingBottom: 64, gap: 16, width: "100%", maxWidth: 600, alignSelf: "center"}}>
-        <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}><AppText kind="heading">{title}</AppText><Pressable accessibilityRole="button" accessibilityLabel="关闭记录" onPress={onClose} style={{minWidth:44,minHeight:44,alignItems:"center",justifyContent:"center"}}><AppText kind="heading">×</AppText></Pressable></View>
-        <View accessibilityViewIsModal style={{gap: 16}}>{children}</View>
-      </ScrollView>
-    </KeyboardAvoidingView>
-  </Modal>;
-}
+import type {PropsWithChildren} from 'react';
+import {KeyboardAvoidingView,Modal,Platform,ScrollView,View,Pressable} from 'react-native';
+import {AppText} from './ui';import {useTheme} from '@/theme/tokens';
+export function Sheet({visible,onClose,children,title='记录'}:PropsWithChildren<{visible:boolean;onClose:()=>void;title?:string}>){const {colors}=useTheme();return <Modal transparent visible={visible} animationType='fade' onRequestClose={onClose}><KeyboardAvoidingView nativeID='cycle-record-sheet' style={{flex:1,backgroundColor:colors.scrim,justifyContent:'center',alignItems:'center',padding:12}} behavior={Platform.OS==='ios'?'padding':undefined}>
+ <View accessibilityViewIsModal style={{width:'100%',maxWidth:480,maxHeight:'92%',backgroundColor:colors.surface,borderRadius:24,padding:16,gap:16,shadowColor:colors.shadow,shadowOffset:{width:0,height:6},shadowOpacity:0.2,shadowRadius:18,elevation:12}}>
+ <View style={{flexDirection:'row',alignItems:'center',gap:8}}><View style={{flex:1}}><AppText kind='heading'>{title}</AppText></View><Pressable accessibilityRole='button' accessibilityLabel='关闭记录' onPress={onClose} style={{width:48,height:48,borderRadius:24,backgroundColor:colors.tint,alignItems:'center',justifyContent:'center'}}><AppText kind='title'>×</AppText></Pressable></View>
+ <ScrollView keyboardShouldPersistTaps='handled' contentContainerStyle={{gap:16,paddingBottom:16}}>{children}</ScrollView></View></KeyboardAvoidingView></Modal>;}

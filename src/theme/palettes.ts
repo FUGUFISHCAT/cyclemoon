@@ -2,6 +2,8 @@
 export const palettes = {
   light: {
     background: "#F8F6F2",
+    scrim: "rgba(25,20,32,0.48)",
+    shadow: "#000000",
     surface: "#FFFDFA",
     text: "#332F40",
     muted: "#716A7A",
@@ -13,6 +15,8 @@ export const palettes = {
   },
   dark: {
     background: "#201D26",
+    scrim: "rgba(0,0,0,0.65)",
+    shadow: "#000000",
     surface: "#2B2732",
     text: "#F5ECEF",
     muted: "#C1AFB6",

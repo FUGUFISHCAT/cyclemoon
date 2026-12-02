@@ -1,5 +1,7 @@
 # 月相 Cycle / CycleMoon
 
+最新：[记录弹窗与日历优化报告](docs/V0.4_RECORD_CALENDAR_REPORT.md)，包含当前ZIP与验收限制。
+
 最新本地候选：[12月2日首页、简化记录与循证卡片报告](docs/V0.4_HOME_HEALTH_REPORT.md)，包含最新ZIP和限制。旧报告与包仅供历史参考。
 
 GitHub 自动部署已配置：在仓库 Settings → Pages 选择 **GitHub Actions**，然后在 GitHub Desktop 点击 **Push origin**。详见 [GitHub Pages 指南](docs/GITHUB_PAGES.md)。

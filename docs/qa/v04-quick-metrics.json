@@ -1,0 +1,30 @@
+[
+  {
+    "closeHeight": 48,
+    "closeWidth": 48,
+    "forbiddenVisible": false,
+    "scroll": 320,
+    "width": 320
+  },
+  {
+    "closeHeight": 48,
+    "closeWidth": 48,
+    "forbiddenVisible": false,
+    "scroll": 375,
+    "width": 375
+  },
+  {
+    "closeHeight": 48,
+    "closeWidth": 48,
+    "forbiddenVisible": false,
+    "scroll": 390,
+    "width": 390
+  },
+  {
+    "closeHeight": 48,
+    "closeWidth": 48,
+    "forbiddenVisible": false,
+    "scroll": 430,
+    "width": 430
+  }
+]
