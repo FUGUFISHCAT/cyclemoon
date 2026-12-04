@@ -13,6 +13,8 @@ export const palettes = {
     border: "#DFD9E3",
     accent: "#B77485",
     periodSoft: "#F5DFE3",
+    phaseSage: "#E5EDE4",
+    phaseGold: "#F4ECD4",
     periodPrediction: "#FCF2F4",
   },
   dark: {
@@ -28,6 +30,8 @@ export const palettes = {
     border: "#58464E",
     accent: "#DCA5B5",
     periodSoft: "#523940",
+    phaseSage: "#303D32",
+    phaseGold: "#443E2B",
     periodPrediction: "#342A33",
   },
 };

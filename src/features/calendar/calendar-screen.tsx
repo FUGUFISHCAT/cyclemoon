@@ -8,7 +8,7 @@ import { useDataStore } from "@/store/use-data-store";
 import { predict } from "@/domain/prediction";
 import { localToday } from "@/domain/dates";
 import { calendarMarker } from "@/domain/calendar-markers";
-import { recordPeriod } from "@/domain/quick-record";
+import { calendarDetail } from "@/domain/calendar-detail";
 import { DataStatus } from "@/components/data-status";
 
 
@@ -18,8 +18,6 @@ export default function CalendarScreen() {
   const { colors } = useTheme();
   const data = useDataStore((s) => s.snapshot.data);
   const forecast = predict(data, localToday());
-  const isRecorded=(date:string)=>calendarMarker(data,forecast,date).recorded;
-  const isExpected=(date:string)=>calendarMarker(data,forecast,date).expected;
   const [today] = useState(() => new Date());
   const [visible, setVisible] = useState(() => ({
     year: today.getFullYear(),
@@ -29,8 +27,9 @@ export default function CalendarScreen() {
     dateKey(today.getFullYear(), today.getMonth(), today.getDate()),
   );
   const { year, month } = visible;
-  const selectedPeriod=recordPeriod(data,selected);
-  const selectedEntry = data.entries.find((e) => e.date === selected);
+  const detail=calendarDetail(data,selected);
+  const selectedEntry=detail.entry;
+  const phaseColor=({menstrual:colors.periodSoft,follicular:colors.phaseSage,ovulatory:colors.phaseGold,luteal:colors.tint,uncertain:colors.background})[detail.phase];
   const cells = buildMonth(year, month);
   return (
     <Screen compact title="日历" subtitle="每一天，都可以被好好记住。">
@@ -120,23 +119,11 @@ export default function CalendarScreen() {
       </Card>
       <Card>
         <AppText kind="heading">{selected}</AppText>
-        <AppText>
-          {isRecorded(selected)
-            ? "已记录经期"
-            : isExpected(selected)
-              ? "预计经期（可能范围）"
-              : "无经期标记"}
-        </AppText>
-        {selectedPeriod&&<AppText>经期：{selectedPeriod.start} → {selectedPeriod.end??(selectedPeriod.endPending?"结束待确认":"尚未结束")}</AppText>}
-        {selectedEntry && (
-          <>
-            <AppText>
-              经量：{({none:"无",light:"少量",medium:"中等",heavy:"较多"})[selectedEntry.flow]}{selectedEntry.spotting?" · 点滴出血":""} · 心情：{selectedEntry.mood || "未填写"} · 疼痛 {selectedEntry.pain}
-              /3 · 疲劳 {selectedEntry.fatigue}/3
-            </AppText>
-            <AppText>{selectedEntry.note || "无备注"}</AppText>
-          </>
-        )}
+        <View style={{backgroundColor:phaseColor,borderRadius:12,padding:10}}><AppText>{detail.label}</AppText></View>
+        <AppText>经量：{selectedEntry?({none:"无",light:"少量",medium:"中等",heavy:"较多"})[selectedEntry.flow]:"未记录"}</AppText>
+        <AppText>痛感：{selectedEntry?["无","轻微","中等","严重"][selectedEntry.pain]:"未记录"}</AppText>
+        <AppText>心情：{selectedEntry?.mood||"未记录"}</AppText>
+        <AppText>备注：{selectedEntry?.note||"未记录"}</AppText>
         <Button
           title="记录或编辑这一天"
           onPress={() => {
@@ -144,8 +131,8 @@ export default function CalendarScreen() {
           }}
         />
       </Card>
-      <Button secondary title={history?"收起记录":"查看记录"} onPress={()=>setHistory(!history)}/>
-      {history&&<HistoryRecords date={selected}/>}
+      <Button secondary title="查看记录" onPress={()=>setHistory(true)}/>
+      {history&&<HistoryRecords onClose={()=>setHistory(false)}/>}
       <RecordPanel date={selected} visible={open} onClose={()=>setOpen(false)}/>
       <Notice>
         实线圈为今天，虚线外圈为所选日期。进行中的经期只标记已确认的开始日；预测不能用于可靠避孕。
