@@ -9,7 +9,7 @@ export function PeriodReview() {
  const {snapshot:{data,revision},busy,save}=useDataStore();
  const [mode,setMode]=useState<"end"|"new"|null>(null),[end,setEnd]=useState(""),[pending,setPending]=useState(false),[error,setError]=useState("");
  const today=localToday(),old=data.periods.find(p=>needsReview(p,today));
- if(!old)return data.periods.some(p=>p.endPending)?<Notice>有历史经期结束日期待确认，可在记录页面补填。</Notice>:null;
+ if(!old)return data.periods.some(p=>p.endPending)?<Notice>有历史经期结束日期待确认，可在日历“查看记录”中补填。</Notice>:null;
  async function confirm(){try{
   const next=reviewPeriod(data,old!.id,end||null,pending,today,mode==="new"?createPeriodId():undefined);
   if(await save(next,revision)){setMode(null);setEnd("");setPending(false);}
@@ -20,7 +20,7 @@ export function PeriodReview() {
   <Button title="补填上次结束日期" onPress={()=>setMode("end")}/>
   <Button secondary title="今天开始新经期" onPress={()=>setMode("new")}/>
   {mode && <>
-   <AppText>先确认上次结束状态；不知道准确日期可留空并标记待确认，之后在记录页面补填。</AppText>
+   <AppText>先确认上次结束状态；不知道准确日期可留空并标记待确认，之后在日历“查看记录”中补填。</AppText>
    <Field dateInput label="上次结束日期（不确定请留空）" value={end} onChange={setEnd}/>
    <Toggle label="不知道准确结束日期，标记待确认" value={pending} onChange={setPending}/>
    {error && <AppText>{error}</AppText>}

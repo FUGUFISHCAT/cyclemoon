@@ -1,17 +1,19 @@
 // All application colors are defined here.
 export const palettes = {
   light: {
-    background: "#F8F6F2",
+    background: "#FAF9F6",
     scrim: "rgba(25,20,32,0.48)",
     shadow: "#000000",
     surface: "#FFFDFA",
-    text: "#332F40",
+    text: "#34313A",
     muted: "#716A7A",
-    primary: "#706080",
+    primary: "#796887",
     onPrimary: "#FFFFFF",
     tint: "#EEE7F2",
     border: "#DFD9E3",
-    accent: "#BB716D",
+    accent: "#B77485",
+    periodSoft: "#F5DFE3",
+    periodPrediction: "#FCF2F4",
   },
   dark: {
     background: "#201D26",
@@ -24,6 +26,8 @@ export const palettes = {
     onPrimary: "#30202A",
     tint: "#44384E",
     border: "#58464E",
-    accent: "#E4A39B",
+    accent: "#DCA5B5",
+    periodSoft: "#523940",
+    periodPrediction: "#342A33",
   },
 };

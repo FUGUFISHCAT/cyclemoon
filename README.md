@@ -1,5 +1,7 @@
 # 月相 Cycle / CycleMoon
 
+最新：[12月4日每日记录、经期始末与日历改版报告](docs/V0.4_DAILY_CALENDAR_REPORT.md)，包含当前ZIP、四类截图及验收限制。
+
 最新：[记录弹窗与日历优化报告](docs/V0.4_RECORD_CALENDAR_REPORT.md)，包含当前ZIP与验收限制。
 
 最新本地候选：[12月2日首页、简化记录与循证卡片报告](docs/V0.4_HOME_HEALTH_REPORT.md)，包含最新ZIP和限制。旧报告与包仅供历史参考。

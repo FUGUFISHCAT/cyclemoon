@@ -6,7 +6,8 @@ import { buildMonth, dateKey, shiftMonth } from "@/domain/calendar";
 import { useTheme } from "@/theme/tokens";
 import { useDataStore } from "@/store/use-data-store";
 import { predict } from "@/domain/prediction";
-import { addDays, localToday } from "@/domain/dates";
+import { localToday } from "@/domain/dates";
+import { calendarMarker } from "@/domain/calendar-markers";
 import { recordPeriod } from "@/domain/quick-record";
 import { DataStatus } from "@/components/data-status";
 
@@ -17,17 +18,8 @@ export default function CalendarScreen() {
   const { colors } = useTheme();
   const data = useDataStore((s) => s.snapshot.data);
   const forecast = predict(data, localToday());
-  const isRecorded = (date: string) =>
-    data.periods.some((p) =>
-      p.end ? date >= p.start && date <= p.end : date === p.start,
-    );
-  const isExpected = (date: string) =>
-    Boolean(
-      forecast &&
-        !forecast.overdue &&
-        date >= forecast.earliest &&
-        date <= addDays(forecast.latest, forecast.periodDays - 1),
-    );
+  const isRecorded=(date:string)=>calendarMarker(data,forecast,date).recorded;
+  const isExpected=(date:string)=>calendarMarker(data,forecast,date).expected;
   const [today] = useState(() => new Date());
   const [visible, setVisible] = useState(() => ({
     year: today.getFullYear(),
@@ -84,37 +76,29 @@ export default function CalendarScreen() {
             {cells.slice(row * 7, row * 7 + 7).map((day, column) => {
               const key = day === null ? "" : dateKey(year, month, day);
               const active = selected === key;
+              const mark=calendarMarker(data,forecast,key);
+              const isToday=key===localToday();
               return (
                 <View key={column} style={{ flex: 1 }}>
                   {day !== null && (
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={key + (active ? "，已选中" : "")}
+                      accessibilityLabel={[key,isToday?"今天":"",mark.label,active?"已选中":""].filter(Boolean).join("，")}
                       accessibilityState={{ selected: active }}
                       onPress={() => {setSelected(key);}}
                       style={{
-                        minHeight: 48,
-                        borderRadius: 12,
-                        borderWidth: key === localToday() || active ? 2 : 0,
-                        borderColor: colors.primary,
-                        backgroundColor: isRecorded(key) ? colors.accent : isExpected(key) ? colors.tint : colors.surface,
+                        minHeight: 52,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
-                      <AppText>{day}{key===localToday()?" ·今":""}</AppText>
-                      {data.entries.some(e=>e.date===key) && <AppText kind="caption">●</AppText>}
-                      {(isRecorded(key) ||
-                        isExpected(key) ||
-                        data.entries.some((e) => e.date === key)) && (
-                        <AppText kind="caption">
-                          {isRecorded(key)
-                            ? "实"
-                            : isExpected(key)
-                              ? "预计"
-                              : "记"}
-                        </AppText>
-                      )}
+                      <View style={{width:44,height:44,borderRadius:22,borderWidth:isToday||active?1:0,borderColor:colors.primary,borderStyle:active&&!isToday?"dashed":"solid",alignItems:"center",justifyContent:"center"}}>
+                        <View style={{width:34,height:30,borderRadius:10,alignItems:"center",justifyContent:"center",backgroundColor:mark.recorded?colors.periodSoft:mark.expected?colors.periodPrediction:colors.surface,borderWidth:mark.expected?1:0,borderStyle:mark.expected?"dashed":"solid",borderColor:colors.accent}}>
+                          <AppText>{day}</AppText>
+                          {mark.recorded&&<View style={{position:"absolute",bottom:0,width:14,height:2,backgroundColor:colors.accent}}/>}
+                        </View>
+                      </View>
+                      <View style={{height:8,justifyContent:"center"}}>{mark.logged&&<View style={{width:4,height:4,borderRadius:2,backgroundColor:colors.text}}/>}</View>
                     </Pressable>
                   )}
                 </View>
@@ -122,6 +106,7 @@ export default function CalendarScreen() {
             })}
           </View>
         ))}
+        <AppText kind="caption">━ 已记录经期　┄ 预计经期　• 有记录</AppText>
         <Button
           secondary
           title="回到今天"
@@ -163,7 +148,7 @@ export default function CalendarScreen() {
       {history&&<HistoryRecords date={selected}/>}
       <RecordPanel date={selected} visible={open} onClose={()=>setOpen(false)}/>
       <Notice>
-        “实”为真实经期记录，“预计”为淡色可能范围，“记”为身体记录。进行中的经期只标记已确认的开始日。预测存在不确定性，不能作为可靠避孕依据。
+        实线圈为今天，虚线外圈为所选日期。进行中的经期只标记已确认的开始日；预测不能用于可靠避孕。
       </Notice>
     </Screen>
   );
